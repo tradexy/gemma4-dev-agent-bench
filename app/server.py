@@ -706,7 +706,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _authed(self) -> bool:
-        if self.path.split("?")[0].rstrip("/") in ("", "/", "/index.html"):
+        if self.path.split("?")[0].rstrip("/") in ("", "/", "/index.html", "/icon.svg"):
             return True
         return (self.headers.get("X-Token") or "") == TOKEN
 
@@ -720,6 +720,14 @@ class Handler(BaseHTTPRequestHandler):
             body = (STATIC / "index.html").read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/icon.svg":
+            body = (STATIC / "icon.svg").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
