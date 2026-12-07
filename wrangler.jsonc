@@ -1,0 +1,15 @@
+{
+  "name": "gemma4-dev-agent-bench",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./app/static",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    {
+      "pattern": "gemma4.lumislist.com",
+      "custom_domain": true
+    }
+  ]
+}

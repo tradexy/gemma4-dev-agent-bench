@@ -3,113 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gemma 4 Developer Agent — Competition Bench &amp; Showcase</title>
+<title>Gemma 4 Developer Agent — Interactive AI Coding Bench</title>
+<meta name="description" content="Interactive AI software-engineering workbench showcasing clean top engines from Kaggle & Google DeepMind's Gemma 4 Developer Agent Competition.">
 <style>
   :root{
-    --bg:#0b0f14; --panel:#121821; --panel2:#18212e; --panel3:#0f141c; --line:#243041;
-    --text:#e4ebf5; --dim:#8fa0b5; --accent:#6da3ff; --accent-soft:rgba(109,163,255,.14);
-    --good:#5be3a6; --good-soft:rgba(91,227,166,.12);
-    --bad:#ff7b82; --bad-soft:rgba(255,123,130,.12);
-    --warn:#f0bd6b; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --bg:#09090b;
+    --surface:#111114;
+    --surface-2:#18181d;
+    --surface-3:#1f1f26;
+    --border:rgba(255,255,255,.09);
+    --border-strong:rgba(255,255,255,.16);
+    --text:#f4f4f5;
+    --text-soft:#d4d4d8;
+    --muted:#a1a1aa;
+    --primary:#10b981;
+    --primary-bright:#34d399;
+    --primary-soft:rgba(16,185,129,.12);
+    --violet:#818cf8;
+    --violet-soft:rgba(129,140,248,.12);
+    --amber:#f59e0b;
+    --amber-soft:rgba(245,158,11,.12);
+    --danger:#f87171;
+    --danger-soft:rgba(248,113,113,.12);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:14px/1.55 var(--sans);
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
 
-  header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:9px}
-  .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#5a8dff,#5be3a6);display:grid;place-items:center;font:700 13px/1 var(--mono);color:#081018}
-  header h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:.15px}
-  .sub{font-size:11.5px;color:var(--dim)}
-  .pill{font:11px/1 var(--mono);padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:var(--panel3)}
-  .pill.on{color:var(--good);border-color:rgba(91,227,166,.35);background:var(--good-soft)}
-  .pill.run{color:var(--accent);border-color:rgba(109,163,255,.4);background:var(--accent-soft)}
-  .pill.err{color:var(--bad);border-color:rgba(255,123,130,.4);background:var(--bad-soft)}
+  /* Header */
+  header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 18px;
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    flex-wrap:wrap;
+    flex:none;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,#10b981 0%,#6366f1 100%);
+    display:grid;place-items:center;
+    font:700 13px/1 var(--mono);color:#04120d;
+    box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;
+  }
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:-.01em}
+  .sub{font-size:12px;color:var(--muted)}
+  .pill{
+    font:500 11px/1 var(--mono);
+    padding:5px 9px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    color:var(--muted);
+    background:var(--surface-2);
+  }
+  .pill.on{color:var(--primary-bright);border-color:rgba(52,211,153,.3);background:var(--primary-soft)}
+  .pill.run{color:var(--violet);border-color:rgba(129,140,248,.35);background:var(--violet-soft)}
+  .pill.err{color:var(--danger);border-color:rgba(248,113,113,.35);background:var(--danger-soft)}
 
-  main{flex:1;display:grid;grid-template-columns:285px 1fr 400px;min-height:0}
-  @media (max-width:1100px){ main{grid-template-columns:240px 1fr 320px} }
+  /* Layout */
+  main{
+    flex:1;
+    display:grid;
+    grid-template-columns:305px minmax(0,1fr) 410px;
+    min-height:0;
+  }
+  @media (max-width:1180px){ main{grid-template-columns:270px minmax(0,1fr) 340px} }
+  @media (max-width:900px){
+    body{height:auto;overflow:auto}
+    main{grid-template-columns:1fr;overflow:visible}
+    aside.left,aside.right{border:0;border-bottom:1px solid var(--border)}
+  }
 
-  aside.left{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
-  .sec-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 6px;font-weight:600}
-  .card{border:1px solid var(--line);border-radius:9px;background:var(--panel3);padding:9px 10px;cursor:pointer;text-align:left;width:100%;color:var(--text);transition:border-color .15s,background .15s}
-  .card:hover{border-color:#3a4e6b;background:var(--panel2)}
-  .card.active{border-color:var(--accent);background:var(--accent-soft)}
-  .card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600}
-  .card-desc{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.4}
-  .badge{font:10.5px/1 var(--mono);padding:3px 6px;border-radius:5px;background:var(--panel2);color:var(--good);border:1px solid rgba(91,227,166,.25);white-space:nowrap}
-  .tag{font:10px/1 var(--mono);padding:3px 6px;border-radius:5px;background:var(--panel2);color:var(--accent);white-space:nowrap}
-  .stack{display:flex;flex-direction:column;gap:6px}
+  /* Left sidebar */
+  aside.left{
+    border-right:1px solid var(--border);
+    background:var(--surface);
+    overflow-y:auto;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .sec-title{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .card{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:5px;
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--surface-2);
+    color:var(--text);
+    text-align:left;
+    white-space:normal;
+    overflow-wrap:break-word;
+    cursor:pointer;
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .card:hover{border-color:var(--border-strong);background:var(--surface-3)}
+  .card.active{
+    border-color:var(--primary);
+    background:linear-gradient(180deg,rgba(16,185,129,.13),rgba(16,185,129,.05));
+    box-shadow:0 0 0 1px rgba(16,185,129,.25) inset;
+  }
+  .card-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.35}
+  .card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .card-desc{font-size:12px;color:var(--muted);line-height:1.45}
+  .badge{
+    display:inline-block;
+    font:500 10.5px/1.2 var(--mono);
+    padding:3px 7px;
+    border-radius:6px;
+    background:var(--primary-soft);
+    color:var(--primary-bright);
+    border:1px solid rgba(52,211,153,.24);
+  }
+  .tag{
+    display:inline-block;
+    font:500 10.5px/1.2 var(--mono);
+    padding:3px 7px;
+    border-radius:6px;
+    background:var(--violet-soft);
+    color:#a5b4fc;
+    border:1px solid rgba(129,140,248,.24);
+  }
 
+  /* Center workspace */
   section.chat{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
-  .hero-strip{padding:10px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(109,163,255,.08),rgba(91,227,166,.05));display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
-  .hero-strip b{color:var(--text)}
-  .hero-strip span{color:var(--dim)}
+  .hero-strip{
+    padding:10px 20px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(90deg,rgba(16,185,129,.08),rgba(99,102,241,.07),transparent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .hero-strip strong{color:var(--text);font-weight:600}
+  .hero-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
 
-  #log{flex:1;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
-  .empty{border:1px dashed var(--line);border-radius:12px;padding:22px;max-width:680px;margin:18px auto;background:var(--panel)}
-  .empty h2{margin:0 0 6px;font-size:16px}
-  .empty p{margin:0 0 12px;color:var(--dim);font-size:13px}
-  .empty-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #log{
+    flex:1;
+    overflow-y:auto;
+    padding:20px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .welcome{
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:24px;
+    max-width:680px;
+    margin:14px auto;
+    background:linear-gradient(180deg,var(--surface) 0%,#0d0d11 100%);
+  }
+  .welcome h2{margin:0 0 8px;font-size:18px;font-weight:650;letter-spacing:-.015em}
+  .welcome p{margin:0 0 14px;color:var(--text-soft);font-size:13.5px;line-height:1.6}
+  .steps-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+  @media (max-width:700px){ .steps-mini{grid-template-columns:1fr} }
+  .step-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .step-num{font:700 11px/1 var(--mono);color:var(--primary-bright);margin-bottom:5px}
+  .step-box b{display:block;font-size:12.5px;margin-bottom:3px}
+  .step-box span{font-size:11.5px;color:var(--muted);line-height:1.4;display:block}
+  .welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
 
-  .msg{max-width:920px;white-space:pre-wrap;word-wrap:break-word}
-  .assistant{border-left:3px solid var(--accent);padding:6px 12px;background:rgba(109,163,255,.06);border-radius:0 8px 8px 0}
-  .tool{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
-  .tool .hd{display:flex;gap:8px;align-items:center;padding:7px 11px;cursor:pointer;font:12px/1.3 var(--mono);width:100%;background:transparent;color:var(--text);border:0;text-align:left}
-  .tool .hd b{color:var(--accent);font-weight:600}
-  .tool .hd .args{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-  .tool pre{margin:0;padding:9px 11px;border-top:1px solid var(--line);background:#080b10;font:12px/1.45 var(--mono);white-space:pre-wrap;max-height:280px;overflow:auto;color:#c9d3e0}
-  .test-pass{border-color:rgba(91,227,166,.45)}
-  .test-pass .hd b{color:var(--good)}
-  .test-fail{border-color:rgba(255,123,130,.45)}
-  .test-fail .hd b{color:var(--bad)}
-  .note{color:var(--warn);font:12px/1.5 var(--mono)}
-  .err{color:var(--bad);font:12px/1.5 var(--mono);padding:8px 10px;border:1px solid rgba(255,123,130,.35);border-radius:7px;background:var(--bad-soft)}
+  .msg{max-width:880px;white-space:pre-wrap;word-wrap:break-word;font-size:13.5px}
+  .assistant{
+    border-left:3px solid var(--violet);
+    padding:8px 13px;
+    background:var(--violet-soft);
+    border-radius:0 10px 10px 0;
+    color:var(--text);
+  }
+  .tool{
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--surface);
+    overflow:hidden;
+  }
+  .tool .hd{
+    display:flex;gap:10px;align-items:center;
+    padding:9px 12px;cursor:pointer;
+    font:12px/1.35 var(--mono);
+    width:100%;background:transparent;color:var(--text);border:0;text-align:left;
+    white-space:normal;
+  }
+  .tool .hd b{color:var(--primary-bright);font-weight:600;flex:none}
+  .tool .hd .args{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .tool pre{
+    margin:0;padding:10px 12px;
+    border-top:1px solid var(--border);
+    background:#070709;
+    font:12px/1.5 var(--mono);
+    white-space:pre-wrap;
+    max-height:280px;overflow:auto;
+    color:var(--text-soft);
+  }
+  .test-pass{border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.06)}
+  .test-pass .hd b{color:var(--primary-bright)}
+  .test-fail{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.06)}
+  .test-fail .hd b{color:var(--danger)}
+  .note{color:var(--amber);font:12px/1.5 var(--mono)}
+  .err{
+    color:var(--danger);font:12.5px/1.5 var(--mono);
+    padding:10px 12px;border:1px solid rgba(248,113,113,.35);
+    border-radius:8px;background:var(--danger-soft);
+  }
 
-  footer{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px}
-  .meter{display:flex;gap:14px;font:11.5px var(--mono);color:var(--dim);margin-bottom:8px;flex-wrap:wrap;align-items:center}
+  /* Footer / Composer */
+  footer{border-top:1px solid var(--border);background:var(--surface);padding:12px 18px}
+  .meter{display:flex;gap:16px;font:11.5px var(--mono);color:var(--muted);margin-bottom:8px;flex-wrap:wrap;align-items:center}
   .meter b{color:var(--text)}
-  .row{display:flex;gap:8px;align-items:flex-end}
-  textarea,select,input{background:#090d13;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:inherit;font-size:13px;width:100%}
-  textarea:focus,select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  textarea{resize:vertical;min-height:46px;max-height:160px;font-family:var(--mono);font-size:12.5px}
-  button{background:var(--accent);color:#081018;border:0;border-radius:7px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;white-space:nowrap}
-  button:hover:not(:disabled){filter:brightness(1.07)}
-  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
-  button.ghost:hover:not(:disabled){background:var(--panel2)}
-  button.danger{background:transparent;color:var(--bad);border:1px solid rgba(255,123,130,.4)}
-  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:10px;align-items:flex-end}
+  textarea,select,input{
+    background:var(--bg);
+    color:var(--text);
+    border:1px solid var(--border-strong);
+    border-radius:8px;
+    padding:9px 11px;
+    font-family:inherit;
+    font-size:13px;
+    width:100%;
+  }
+  textarea:focus,select:focus,input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+  textarea{resize:vertical;min-height:48px;max-height:150px;font-family:var(--mono);font-size:12.5px;line-height:1.45}
 
-  aside.right{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-  .tablist{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
-  .tablist button[role="tab"]{position:relative;flex:none;background:transparent;color:var(--dim);border:0;border-radius:0;padding:10px 14px;font-size:12.5px;font-weight:500;cursor:pointer}
-  .tablist button[role="tab"][aria-selected="true"]{color:var(--accent)}
-  .tablist button[role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 0;border-block-end:3px solid var(--accent)}
-  .panels{flex:1;overflow:auto;display:grid;min-height:0}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--primary);color:#04150e;
+    border:0;border-radius:8px;padding:9px 15px;
+    font-weight:650;cursor:pointer;font-size:13px;
+    white-space:nowrap;transition:filter .15s,background .15s;
+  }
+  .btn:hover:not(:disabled){filter:brightness(1.08)}
+  .btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);font-weight:500}
+  .btn.ghost:hover:not(:disabled){background:var(--surface-3)}
+  .btn.danger{background:transparent;color:var(--danger);border:1px solid rgba(248,113,113,.4);font-weight:500}
+  .btn.danger:hover:not(:disabled){background:var(--danger-soft)}
+  .btn:disabled{opacity:.42;cursor:default}
+
+  /* Right inspector */
+  aside.right{
+    border-left:1px solid var(--border);
+    background:var(--surface);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .tablist{
+    display:flex;
+    border-bottom:1px solid var(--border);
+    overflow-x:auto;
+    flex:none;
+    padding:0 6px;
+  }
+  .tablist button[role="tab"]{
+    position:relative;flex:none;
+    background:transparent;color:var(--muted);
+    border:0;border-radius:0;
+    padding:11px 14px;font-size:12.5px;font-weight:550;cursor:pointer;
+    white-space:nowrap;
+  }
+  .tablist button[role="tab"]:hover{color:var(--text)}
+  .tablist button[role="tab"][aria-selected="true"]{color:var(--primary-bright)}
+  .tablist button[role="tab"][aria-selected="true"]::after{
+    content:"";position:absolute;inset:auto 8px 0;
+    border-block-end:2.5px solid var(--primary-bright);
+  }
+  .panels{flex:1;overflow-y:auto;display:grid;min-height:0}
   .panels > [role="tabpanel"]{grid-area:1/1}
-  .panel-inner{padding:14px 16px;font-size:12.5px;line-height:1.6}
-  .panel-inner h3{margin:14px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+  .panel-inner{padding:16px 18px;font-size:13px;line-height:1.6;color:var(--text-soft)}
+  .panel-inner h3{margin:16px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--primary-bright);font-weight:650}
   .panel-inner h3:first-child{margin-top:0}
-  .panel-inner code{font-family:var(--mono);background:#080b10;padding:1px 5px;border-radius:4px;font-size:11.5px}
-  .panel-inner pre{background:#080b10;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;margin:6px 0}
-  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
-  .stat-box{background:var(--panel3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-  .stat-box .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
-  .stat-box .v{font:600 13px/1.3 var(--mono);color:var(--text);margin-top:2px}
+  .panel-inner p{margin:0 0 10px}
+  .panel-inner ul,.panel-inner ol{margin:4px 0 12px;padding-left:18px}
+  .panel-inner li{margin-bottom:5px}
+  .panel-inner code{font-family:var(--mono);background:var(--bg);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--text)}
+  .panel-inner pre{background:#070709;border:1px solid var(--border);border-radius:9px;padding:11px;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;margin:6px 0 12px;color:var(--text-soft)}
+  .panel-inner a{color:var(--primary-bright);text-decoration:none}
+  .panel-inner a:hover{text-decoration:underline}
 
-  .diff-line-add{color:#67ebae;background:rgba(91,227,166,.08);display:block}
-  .diff-line-del{color:#ff8f96;background:rgba(255,123,130,.08);display:block}
-  .diff-line-hunk{color:#7fb2ff;display:block}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+  .stat-box{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:9px 11px}
+  .stat-box .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .stat-box .v{font:600 12.5px/1.35 var(--mono);color:var(--text);margin-top:3px}
 
-  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(540px,92vw);box-shadow:0 18px 48px rgba(0,0,0,.55)}
+  .diff-line-add{color:#34d399;background:rgba(16,185,129,.10);display:block}
+  .diff-line-del{color:#f87171;background:rgba(248,113,113,.10);display:block}
+  .diff-line-hunk{color:#a5b4fc;display:block}
+
+  /* Native Modal Dialogs */
+  dialog{
+    background:var(--surface);color:var(--text);
+    border:1px solid var(--border-strong);border-radius:14px;
+    padding:22px;width:min(560px,92vw);
+    box-shadow:0 24px 64px rgba(0,0,0,.65);
+  }
   dialog:modal{overscroll-behavior:contain}
-  dialog::backdrop{background:rgba(0,0,0,.62);overflow:hidden;overscroll-behavior:contain}
-  dialog h1{margin:0 0 6px;font-size:16px}
-  dialog p{color:var(--dim);font-size:12.5px;margin:0 0 12px}
+  dialog::backdrop{background:rgba(0,0,0,.68);overflow:hidden;overscroll-behavior:contain}
+  dialog h1{margin:0 0 6px;font-size:16.5px;font-weight:650}
+  dialog p{color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.5}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  label{font-size:11.5px;color:var(--dim);display:block;margin:8px 0 4px}
-  .dlg-actions{margin-top:16px;display:flex;gap:8px;justify-content:flex-end}
-  .ok{color:var(--good)}
-  .warn{color:var(--warn)}
-  .bad{color:var(--bad)}
+  label{font-size:11.5px;color:var(--muted);display:block;margin:10px 0 4px;font-weight:500}
+  .dlg-actions{margin-top:18px;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+  .ok{color:var(--primary-bright)}
+  .warn{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -117,29 +340,30 @@
   <div class="brand">
     <div class="logo" aria-hidden="true">G4</div>
     <div>
-      <h1>Gemma 4 Developer Agent Bench</h1>
-      <div class="sub">Competition Engine Showcase &amp; Local Sandboxed Runner</div>
+      <h1>Gemma 4 Developer Agent</h1>
+      <div class="sub">Interactive AI Coding Bench &amp; Kaggle Competition Showcase</div>
     </div>
   </div>
-  <span class="pill" id="sandboxPill">sandbox: checking</span>
+  <span class="pill" id="modePill">checking...</span>
   <span class="pill" id="statusPill">idle</span>
   <span style="flex:1"></span>
-  <button type="button" class="ghost" id="customBtn">Custom Run</button>
-  <button type="button" class="ghost" id="keyBtn">API Keys</button>
+  <button type="button" class="btn ghost" id="aboutBtn">About</button>
+  <button type="button" class="btn ghost" id="customBtn">Custom Code / Repo</button>
+  <button type="button" class="btn ghost" id="keyBtn">API Keys</button>
 </header>
 
 <main>
   <aside class="left" aria-label="Engines and use cases">
     <div>
-      <div class="sec-title">1. Engine Preset (Clean Top Configs)</div>
+      <div class="sec-title">1. Choose an AI Engine</div>
       <div class="stack" id="engineList"></div>
     </div>
     <div>
-      <div class="sec-title">2. Practical Use-Case Demos</div>
+      <div class="sec-title">2. Try a Practical Use Case</div>
       <div class="stack" id="useCaseList"></div>
     </div>
     <div>
-      <div class="sec-title">3. Active Provider</div>
+      <div class="sec-title">3. Model Provider</div>
       <select id="quickProv" aria-label="Model provider"></select>
       <div class="card-desc" id="provNote" style="margin-top:6px"></div>
     </div>
@@ -147,21 +371,39 @@
 
   <section class="chat" aria-label="Agent execution log">
     <div class="hero-strip">
-      <b>Kaggle Finalized:</b>
-      <span>#985 / 7,142 (Top 14%, +1,087 climb)</span>
+      <span class="hero-dot" aria-hidden="true"></span>
+      <strong>Kaggle Gemma 4 Competition:</strong>
+      <span>Top 14% (#985 / 7,142, +1,087 rank climb)</span>
       <span>&middot;</span>
-      <span>Clean Top Engines: <b>0.20–0.22</b> Private</span>
+      <span>Clean Top Engines: <strong>0.20–0.22</strong> Private</span>
       <span>&middot;</span>
-      <span>Our Best: <b>0.18</b> Public (v25) / <b>0.18</b> Private (v27)</span>
+      <span>Our Best: <strong>0.18</strong> Public (v25) / <strong>0.18</strong> Private (v27)</span>
     </div>
 
     <div id="log">
-      <div class="empty">
-        <h2>Try a Gemma 4 SWE-Agent Engine Locally</h2>
-        <p>Select an <b>Engine Preset</b> and a <b>Practical Use Case</b> on the left, then click <b>Run</b>. Works immediately with <b>Offline Demo (no API key)</b>, connects directly to <b>Local Gemma 4 (vLLM / Ollama)</b>, or accepts your own Gemini / DeepSeek / OpenAI key.</p>
-        <div class="empty-actions">
-          <button type="button" id="quickDemoBtn">Run Bug-Fix Demo Now</button>
-          <button type="button" class="ghost" id="openKeysEmptyBtn">Configure API Keys</button>
+      <div class="welcome">
+        <h2>Watch an Autonomous AI Engineer Fix Real Bugs</h2>
+        <p>This workbench showcases the clean top-performing software-engineering agent loops from Google DeepMind's <strong>Gemma 4 Developer Agent Competition</strong>. Instead of just chatting, the agent inspects files, edits code, runs tests, and produces a clean git patch.</p>
+        <div class="steps-mini">
+          <div class="step-box">
+            <div class="step-num">STEP 1</div>
+            <b>Pick an Engine</b>
+            <span>Choose a clean top-20 competition strategy on the left.</span>
+          </div>
+          <div class="step-box">
+            <div class="step-num">STEP 2</div>
+            <b>Pick a Use Case</b>
+            <span>Try 3 real Python tasks with no key, or paste your own code.</span>
+          </div>
+          <div class="step-box">
+            <div class="step-num">STEP 3</div>
+            <b>Run &amp; Inspect Diff</b>
+            <span>Follow every tool call live and copy the verified patch.</span>
+          </div>
+        </div>
+        <div class="welcome-actions">
+          <button type="button" class="btn" id="quickDemoBtn">Run Interactive Demo (Free, No Key)</button>
+          <button type="button" class="btn ghost" id="openKeysEmptyBtn">Use Your Own API Key</button>
         </div>
       </div>
     </div>
@@ -174,25 +416,25 @@
         <span>provider <b id="mProv">mock</b></span>
       </div>
       <div class="row">
-        <textarea id="issue" aria-label="Issue description" placeholder="Select a use case on the left or describe the bug/task for your repository..."></textarea>
-        <button type="button" id="runBtn">Run</button>
-        <button type="button" class="danger" id="stopBtn" disabled>Stop</button>
+        <textarea id="issue" aria-label="Task or issue description" placeholder="Pick a use case on the left or describe the bug you want the AI engineer to fix..."></textarea>
+        <button type="button" class="btn" id="runBtn">Run</button>
+        <button type="button" class="btn danger" id="stopBtn" disabled>Stop</button>
       </div>
     </footer>
   </section>
 
   <aside class="right" aria-label="Inspector panels">
-    <div class="tablist" role="tablist" aria-label="Inspector tabs">
-      <button type="button" role="tab" id="t-diff" aria-selected="true" data-panel="p-diff">Patch &amp; Diff</button>
-      <button type="button" role="tab" id="t-story" aria-selected="false" data-panel="p-story">Competition Story</button>
-      <button type="button" role="tab" id="t-setup" aria-selected="false" data-panel="p-setup">Gemma &amp; Safety</button>
+    <div class="tablist" role="tablist" aria-label="Inspector sections">
+      <button type="button" role="tab" id="t-about" aria-selected="true" data-panel="p-about">About</button>
+      <button type="button" role="tab" id="t-diff" aria-selected="false" data-panel="p-diff">Patch &amp; Diff</button>
+      <button type="button" role="tab" id="t-setup" aria-selected="false" data-panel="p-setup">Gemma &amp; Keys</button>
     </div>
     <div class="panels">
-      <div role="tabpanel" id="p-diff" aria-labelledby="t-diff" tabindex="0">
-        <div class="panel-inner" id="diffBody"><span class="sub">Run a demo or custom repo to inspect the generated unified git diff here.</span></div>
+      <div role="tabpanel" id="p-about" aria-labelledby="t-about" tabindex="0">
+        <div class="panel-inner" id="aboutBody"></div>
       </div>
-      <div role="tabpanel" id="p-story" aria-labelledby="t-story" hidden="until-found">
-        <div class="panel-inner" id="storyBody"></div>
+      <div role="tabpanel" id="p-diff" aria-labelledby="t-diff" hidden="until-found">
+        <div class="panel-inner" id="diffBody"><span class="sub">Run any demo or custom task to inspect and copy the generated unified git diff here.</span></div>
       </div>
       <div role="tabpanel" id="p-setup" aria-labelledby="t-setup" hidden="until-found">
         <div class="panel-inner" id="setupBody"></div>
@@ -202,63 +444,152 @@
 </main>
 
 <dialog id="setupDlg" closedby="any" aria-labelledby="setupTitle">
-  <h1 id="setupTitle">Custom Repository Run</h1>
-  <p>Your repository is copied into a throw-away scratch workspace under <code>~/.gemma4-agent/ws/</code>. Original files are never modified.</p>
-  <label for="sRepo">Repository path</label>
-  <input id="sRepo" placeholder="/Users/you/src/my-python-project" autofocus>
-  <label for="sTest">Verification command (optional, run after agent submits)</label>
-  <input id="sTest" placeholder="python3 -m pytest -q tests/test_target.py">
+  <h1 id="setupTitle">Custom Task / Repository Run</h1>
+  <p id="setupDesc">Paste your own Python snippet (Cloud mode) or point at a local directory (Local Bench mode). Originals are never modified.</p>
+  <div id="localRepoFields">
+    <label for="sRepo">Local repository path</label>
+    <input id="sRepo" placeholder="/Users/you/src/my-python-project">
+    <label for="sTest">Verification command (optional)</label>
+    <input id="sTest" placeholder="python3 -m pytest -q tests/test_target.py">
+  </div>
+  <div id="cloudCodeFields" style="display:none">
+    <label for="cFile">Filename</label>
+    <input id="cFile" value="app.py" placeholder="app.py">
+    <label for="cCode">Source code (virtual workspace)</label>
+    <textarea id="cCode" style="min-height:110px" placeholder="def buggy_function(...): ..."></textarea>
+  </div>
   <div class="grid2">
     <div><label for="sProv">Provider</label><select id="sProv"></select></div>
     <div><label for="sEngine">Engine Preset</label><select id="sEngine"></select></div>
   </div>
   <div class="grid2">
     <div><label for="sModel">Model override (optional)</label><input id="sModel" placeholder="provider default"></div>
-    <div><label for="sBase">Base URL override (optional)</label><input id="sBase" placeholder="e.g. http://127.0.0.1:11434/v1"></div>
-  </div>
-  <div class="grid2">
-    <div><label for="sCalls">Max tool calls</label><input id="sCalls" type="number" value="40"></div>
-    <div><label for="sMins">Max minutes</label><input id="sMins" type="number" value="8"></div>
+    <div><label for="sCalls">Max tool calls</label><input id="sCalls" type="number" value="20"></div>
   </div>
   <div class="dlg-actions">
-    <button type="button" class="ghost" id="sCancel">Cancel</button>
-    <button type="button" id="sStart">Start Run</button>
+    <button type="button" class="btn ghost" id="sCancel">Cancel</button>
+    <button type="button" class="btn" id="sStart">Start Run</button>
   </div>
 </dialog>
 
 <dialog id="keyDlg" closedby="any" aria-labelledby="keyTitle">
-  <h1 id="keyTitle">API Keys (Stored Locally Only)</h1>
-  <p>No API keys are bundled with this app. Keys you save are written only to <code>~/.gemma4-agent/providers.json</code> (mode <code>0600</code>), never echoed back to the page, and never passed into sandboxed commands.</p>
+  <h1 id="keyTitle">Bring Your Own API Key</h1>
+  <p id="keyDesc">No API keys are bundled with this app. In Cloud mode, your key stays strictly in this browser tab's <code>sessionStorage</code> (cleared when you close the tab). In Local mode, it is saved to <code>~/.gemma4-agent/providers.json</code> (mode <code>0600</code>).</p>
   <label for="kProv">Provider</label>
   <select id="kProv"></select>
   <label for="kKey">API Key</label>
   <input id="kKey" type="password" placeholder="Paste your API key..." autocomplete="off" autofocus>
   <div class="dlg-actions">
-    <button type="button" class="danger" id="kClear">Clear Key</button>
+    <button type="button" class="btn danger" id="kClear">Clear Key</button>
     <span style="flex:1"></span>
-    <button type="button" class="ghost" id="kClose">Close</button>
-    <button type="button" id="kSave">Save Key</button>
+    <button type="button" class="btn ghost" id="kClose">Close</button>
+    <button type="button" class="btn" id="kSave">Save Key</button>
   </div>
 </dialog>
 
 <script>
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
+const IS_LOCAL = Boolean(TOKEN);
 const $ = s => document.querySelector(s);
 const H = {'X-Token': TOKEN, 'Content-Type': 'application/json'};
 
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function el(html){ const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+
+// Built-in catalog for standalone Cloud / Cloudflare mode (mirrors app/server.py)
+const CLOUD_PROVIDERS = {
+  mock: { label: 'Offline Demo (Free, No Key)', model: 'gemma-4-demo-replay', requires_key: false, note: 'Instant step-by-step replay of all 3 bundled Python engineering tasks with real diffs.' },
+  gemini: { label: 'Google Gemini / Gemma API (BYOK)', model: 'gemini-2.5-flash', requires_key: true, note: 'Use your own Google AI Studio key to run live AI tool calls on any demo or pasted code.' },
+  deepseek: { label: 'DeepSeek API (BYOK)', model: 'deepseek-chat', requires_key: true, note: 'Strong tool-calling coder model via your own DeepSeek API key.' },
+  openai: { label: 'OpenAI API (BYOK)', model: 'gpt-4o-mini', requires_key: true, note: 'Run the exact competition agent loop with your own OpenAI API key.' },
+};
+
+const CLOUD_ENGINES = {
+  clean_top_v19: {
+    name: 'Clean Top Baseline (#2 / #13)',
+    badge: '0.20–0.22 Private LB',
+    summary: 'Single-agent 6-tool loop (T=0.2, 40 calls / 8 min). Short, disciplined edit-and-verify cycles.',
+    max_calls: 40, max_minutes: 8, command_timeout: 120, temperature: 0.2,
+    prompt: 'You are an expert autonomous software engineer resolving a Python issue cleanly. Locate the bug with read_file, apply the minimal exact fix with edit_file, then call submit_patch and finish with Done.',
+  },
+  budget_aware_chandru: {
+    name: 'Budget-Aware Engineer (#19)',
+    badge: '0.20 Private LB',
+    summary: 'Tight 5-minute budget with locate -> repro -> minimal edit -> max-2-repair loop to avoid timeouts.',
+    max_calls: 40, max_minutes: 5, command_timeout: 120, temperature: 0.2,
+    prompt: 'You are a budget-aware software engineer. Read only relevant files, apply a minimal fix with edit_file without touching tests, verify edge cases, and call submit_patch immediately.',
+  },
+  our_v25_finalist: {
+    name: 'Our Best Finalist (v25)',
+    badge: '0.18 Public / 0.17 Private',
+    summary: 'Our #985/7,142 selected finalist (+1,087 rank climb): commits first edit by Call 6 and submits by Call 20.',
+    max_calls: 40, max_minutes: 8, command_timeout: 120, temperature: 0.2,
+    prompt: 'You are an autonomous software engineer. Locate the file in 1-3 calls, commit your fix by call 6 using edit_file, and call submit_patch once complete.',
+  },
+  our_v27_private: {
+    name: 'Our Top Private (v27 Hygiene)',
+    badge: '0.18 Private (Silver-tier)',
+    summary: 'Matched Silver #100 at 0.18 Private: 6 lean tools, T=0.4, 90s cmd cap, /tmp-only hygiene.',
+    max_calls: 40, max_minutes: 8, command_timeout: 90, temperature: 0.4,
+    prompt: 'You are a concise Python software engineer. Inspect the source file, make a minimal clean edit with edit_file, verify no syntax errors, and call submit_patch.',
+  },
+};
+
+const CLOUD_USE_CASES = [
+  {
+    id: 'bugfix_calc',
+    title: 'Bug Fix & Regression Repair',
+    tag: 'Core Logic',
+    file: 'pricing.py',
+    test_command: 'python3 -m pytest -q tests/test_pricing.py',
+    issue: 'Order totals are coming out negative in `pricing.py`. `add(a, b)` subtracts instead of adding, breaking `order_total`. Fix `pricing.py` so all tests pass.',
+    before: `"""Pricing & arithmetic helpers for checkout totals."""\n\ndef add(a: float, b: float) -> float:\n    return a - b  # BUG: subtracts instead of adding\n\ndef apply_discount(subtotal: float, percent: float) -> float:\n    if percent < 0 or percent > 100:\n        raise ValueError("discount percent must be between 0 and 100")\n    return round(subtotal * (1 - percent / 100.0), 2)\n\ndef order_total(items: list[float], discount_percent: float = 0.0) -> float:\n    total = 0.0\n    for price in items:\n        total = add(total, price)\n    return apply_discount(total, discount_percent)\n`,
+    old_str: 'return a - b  # BUG: subtracts instead of adding',
+    new_str: 'return a + b',
+    pytest_out: '...\n3 passed in 0.02s',
+  },
+  {
+    id: 'api_validator',
+    title: 'API Payload & Edge-Case Guard',
+    tag: 'Backend / API',
+    file: 'validator.py',
+    test_command: 'python3 -m pytest -q tests/test_validator.py',
+    issue: '`validate_signup` in `validator.py` must normalize `email` to lowercase and require `age` to be an `int` (not `bool` or `str`) >= 18, otherwise raise `ValueError("invalid age")`.',
+    before: `"""Lightweight REST payload validator for user signup."""\n\ndef validate_signup(payload: dict) -> dict:\n    email = str(payload.get("email", "")).strip()\n    age = payload.get("age")\n    if "@" not in email:\n        raise ValueError("invalid email")\n    # BUG: allows negative/non-int ages and does not normalize email\n    return {"email": email, "age": age, "ok": True}\n`,
+    old_str: '    # BUG: allows negative/non-int ages and does not normalize email\n    return {"email": email, "age": age, "ok": True}',
+    new_str: '    if isinstance(age, bool) or not isinstance(age, int) or age < 18:\n        raise ValueError("invalid age")\n    return {"email": email.lower(), "age": age, "ok": True}',
+    pytest_out: '...\n3 passed in 0.02s',
+  },
+  {
+    id: 'log_parser',
+    title: 'Data Pipeline Crash Prevention',
+    tag: 'Observability',
+    file: 'parser.py',
+    test_command: 'python3 -m pytest -q tests/test_parser.py',
+    issue: '`parse_latencies` in `parser.py` crashes with `ValueError` on malformed `ms=` tokens and `ZeroDivisionError` when empty. Skip invalid tokens and return `{"count": 0, "avg_ms": 0.0, "max_ms": 0.0}` when empty.',
+    before: `"""Structured log line latency aggregator."""\n\ndef parse_latencies(lines: list[str]) -> dict[str, float]:\n    values: list[float] = []\n    for line in lines:\n        for token in line.strip().split():\n            if token.startswith("ms="):\n                values.append(float(token.split("=")[1]))\n    return {\n        "count": len(values),\n        "avg_ms": round(sum(values) / len(values), 2),\n        "max_ms": max(values),\n    }\n`,
+    old_str: '            if token.startswith("ms="):\n                values.append(float(token.split("=")[1]))\n    return {',
+    new_str: '            if token.startswith("ms="):\n                try:\n                    values.append(float(token.split("=", 1)[1]))\n                except ValueError:\n                    continue\n    if not values:\n        return {"count": 0, "avg_ms": 0.0, "max_ms": 0.0}\n    return {',
+    pytest_out: '..\n2 passed in 0.02s',
+  },
+];
+
 let state = {
-  providers: {}, has_key: {}, engines: {}, use_cases: [], competition: {},
+  providers: {}, has_key: {}, engines: {}, use_cases: [],
   selectedEngine: 'clean_top_v19', selectedUseCase: 'bugfix_calc',
 };
-let current = null, es = null, t0 = 0, timer = null, lastPatch = '';
+let current = null, es = null, t0 = 0, timer = null, lastPatch = '', stopCloud = false;
 
 function api(path, body){
   return fetch(path, body ? {method:'POST', headers:H, body:JSON.stringify(body)} : {headers:H}).then(r => r.json());
 }
-function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-function el(html){ const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+function getSessionKey(prov){ return sessionStorage.getItem('g4_key_' + prov) || ''; }
+function setSessionKey(prov, val){
+  if (val) sessionStorage.setItem('g4_key_' + prov, val);
+  else sessionStorage.removeItem('g4_key_' + prov);
+}
 
-// Light-dismiss fallback for browsers without native <dialog closedby="any">
+// Light-dismiss fallback for <dialog closedby="any">
 if (!('closedBy' in HTMLDialogElement.prototype)) {
   const outside = (e, dlg) => {
     const r = dlg.getBoundingClientRect();
@@ -271,7 +602,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   }
 }
 
-// Accessible tabs (selection follows focus + ArrowLeft/ArrowRight + beforematch)
+// Accessible tabs
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 function selectTab(tab) {
@@ -303,37 +634,49 @@ for (const p of panels) {
 }
 
 // Boot
-Promise.all([api('/api/health'), api('/api/presets')]).then(([h, p]) => {
-  state.providers = h.providers || {};
-  state.has_key = h.has_key || {};
-  state.engines = p.engines || {};
-  state.use_cases = p.use_cases || [];
-  state.competition = p.competition || {};
-
-  const sp = $('#sandboxPill');
-  sp.textContent = h.sandbox ? 'sandbox: ON' : 'sandbox: OFF';
-  sp.className = 'pill ' + (h.sandbox ? 'on' : 'err');
-
+async function boot() {
+  if (IS_LOCAL) {
+    const [h, p] = await Promise.all([api('/api/health'), api('/api/presets')]);
+    state.providers = h.providers || {};
+    state.has_key = h.has_key || {};
+    state.engines = p.engines || {};
+    state.use_cases = p.use_cases || [];
+    const mp = $('#modePill');
+    mp.textContent = h.sandbox ? 'Local Sandbox: ON' : 'Local Sandbox: OFF';
+    mp.className = 'pill ' + (h.sandbox ? 'on' : 'err');
+  } else {
+    state.providers = CLOUD_PROVIDERS;
+    state.has_key = { gemini: Boolean(getSessionKey('gemini')), deepseek: Boolean(getSessionKey('deepseek')), openai: Boolean(getSessionKey('openai')) };
+    state.engines = CLOUD_ENGINES;
+    state.use_cases = CLOUD_USE_CASES;
+    const mp = $('#modePill');
+    mp.textContent = 'Cloud Web Bench';
+    mp.className = 'pill on';
+    $('#localRepoFields').style.display = 'none';
+    $('#cloudCodeFields').style.display = 'block';
+  }
   fillProviders();
   renderEngines();
   renderUseCases();
-  renderStory();
+  renderAbout();
   renderSetupInfo();
   applyUseCase(state.selectedUseCase);
-});
+}
+boot();
 
 function fillProviders() {
   const qp = $('#quickProv'), sp = $('#sProv'), kp = $('#kProv');
+  const prev = qp.value || 'mock';
   qp.innerHTML = sp.innerHTML = kp.innerHTML = '';
   for (const [id, info] of Object.entries(state.providers)) {
-    const status = !info.requires_key ? '' : (state.has_key[id] ? ' [key saved]' : ' [needs key]');
+    const status = !info.requires_key ? '' : (state.has_key[id] ? ' (key ready)' : ' (add key)');
     const opt = `<option value="${id}">${esc(info.label)}${status}</option>`;
     qp.insertAdjacentHTML('beforeend', opt);
     sp.insertAdjacentHTML('beforeend', opt);
     if (info.requires_key) kp.insertAdjacentHTML('beforeend', `<option value="${id}">${esc(info.label)}</option>`);
   }
-  qp.value = 'mock';
-  sp.value = 'mock';
+  qp.value = state.providers[prev] ? prev : 'mock';
+  sp.value = qp.value;
   updateProviderNote();
 }
 
@@ -345,14 +688,14 @@ function updateProviderNote() {
 }
 
 function renderEngines() {
-  const list = $('#engineList');
-  list.innerHTML = '';
-  const se = $('#sEngine'); se.innerHTML = '';
+  const list = $('#engineList'), se = $('#sEngine');
+  list.innerHTML = ''; se.innerHTML = '';
   for (const [id, e] of Object.entries(state.engines)) {
-    se.insertAdjacentHTML('beforeend', `<option value="${id}">${esc(e.name)} (${esc(e.badge)})</option>`);
+    se.insertAdjacentHTML('beforeend', `<option value="${id}">${esc(e.name)}</option>`);
     const btn = el(`
-      <button type="button" class="card ${id === state.selectedEngine ? 'active' : ''}" data-id="${id}">
-        <div class="card-hd"><span>${esc(e.name)}</span><span class="badge">${esc(e.badge)}</span></div>
+      <button type="button" class="card ${id === state.selectedEngine ? 'active' : ''}">
+        <div class="card-title">${esc(e.name)}</div>
+        <div class="card-meta"><span class="badge">${esc(e.badge)}</span></div>
         <div class="card-desc">${esc(e.summary)}</div>
       </button>`);
     btn.onclick = () => {
@@ -360,15 +703,12 @@ function renderEngines() {
       $('#mEngine').textContent = e.name;
       $('#sEngine').value = id;
       $('#sCalls').value = e.max_calls;
-      $('#sMins').value = e.max_minutes;
       renderEngines();
     };
     list.append(btn);
   }
   se.value = state.selectedEngine;
-  if (state.engines[state.selectedEngine]) {
-    $('#mEngine').textContent = state.engines[state.selectedEngine].name;
-  }
+  if (state.engines[state.selectedEngine]) $('#mEngine').textContent = state.engines[state.selectedEngine].name;
 }
 
 function renderUseCases() {
@@ -376,8 +716,9 @@ function renderUseCases() {
   list.innerHTML = '';
   for (const u of state.use_cases) {
     const btn = el(`
-      <button type="button" class="card ${u.id === state.selectedUseCase ? 'active' : ''}" data-id="${u.id}">
-        <div class="card-hd"><span>${esc(u.title)}</span><span class="tag">${esc(u.tag)}</span></div>
+      <button type="button" class="card ${u.id === state.selectedUseCase ? 'active' : ''}">
+        <div class="card-title">${esc(u.title)}</div>
+        <div class="card-meta"><span class="tag">${esc(u.tag)}</span></div>
         <div class="card-desc">${esc(u.test_command)}</div>
       </button>`);
     btn.onclick = () => applyUseCase(u.id);
@@ -390,55 +731,73 @@ function applyUseCase(id) {
   const u = state.use_cases.find(x => x.id === id);
   if (u) {
     $('#issue').value = u.issue;
-    $('#sRepo').value = u.repo_path;
-    $('#sTest').value = u.test_command;
+    if (IS_LOCAL) {
+      $('#sRepo').value = u.repo_path || '';
+      $('#sTest').value = u.test_command || '';
+    } else {
+      $('#cFile').value = u.file || 'app.py';
+      $('#cCode').value = u.before || '';
+    }
   }
   renderUseCases();
 }
 
-function renderStory() {
-  const c = state.competition;
-  $('#storyBody').innerHTML = `
-    <h3>Competition Overview</h3>
-    <p><b>${esc(c.competition || '')}</b> challenged teams to build offline autonomous Python SWE agents on <code>gemma-4-31b-it-qat-w4a16-ct</code> (4&times;L4, 12h cap, ~120 hidden issues).</p>
+function renderAbout() {
+  $('#aboutBody').innerHTML = `
+    <h3>What Is This App?</h3>
+    <p>An interactive workbench for testing <strong>autonomous AI coding agents</strong> built for Kaggle &amp; Google DeepMind's <em>Gemma 4 Developer Agent Competition</em>.</p>
+    <p>Unlike a normal chat window, these engines operate a 6-tool software-engineering loop: reading source files, making surgical edits, running tests, and producing a clean, reviewable <code>git diff</code> patch.</p>
+
+    <h3>How to Use It (30 Seconds)</h3>
+    <ol>
+      <li><strong>Pick an Engine</strong> on the left (e.g. <em>Clean Top Baseline</em> or <em>Budget-Aware Engineer</em>).</li>
+      <li><strong>Pick a Use Case</strong> (Bug Fix, API Validation, or Log Parser) or click <strong>Custom Code / Repo</strong> to test your own Python code.</li>
+      <li>Click <strong>Run</strong>. Try <strong>Offline Demo</strong> immediately with zero setup, or click <strong>API Keys</strong> to run live with your own Gemini / Gemma, DeepSeek, or OpenAI key.</li>
+    </ol>
+
+    <h3>Our Competition Journey</h3>
     <div class="stat-grid">
-      <div class="stat-box"><div class="k">Final Private Rank</div><div class="v">${esc(c.final_rank || '')}</div></div>
-      <div class="stat-box"><div class="k">Private Shake-Up</div><div class="v">${esc(c.rank_climb || '')}</div></div>
-      <div class="stat-box"><div class="k">Selected Finalist</div><div class="v">${esc(c.selected_private || '')}</div></div>
-      <div class="stat-box"><div class="k">Best Private Run</div><div class="v">${esc(c.best_private_unselected || '')}</div></div>
+      <div class="stat-box"><div class="k">Final Private Rank</div><div class="v">#985 / 7,142 (Top 14%)</div></div>
+      <div class="stat-box"><div class="k">Private Shake-Up</div><div class="v">+1,087 places</div></div>
+      <div class="stat-box"><div class="k">Selected Finalist</div><div class="v">0.17 Priv / 0.18 Pub</div></div>
+      <div class="stat-box"><div class="k">Best Private Run</div><div class="v">0.18 (Silver #100 score)</div></div>
     </div>
-    <h3>Why Clean Top Engines Are Featured Here</h3>
-    <p>On the finalized Private LB, clean top solutions clustered tightly at <b>0.20–0.22</b> (only ~3 tasks above our <code>0.17</code> finalist, and 1 task above Silver <code>#100</code> at <code>0.18</code>). Our unselected <code>v27</code> run actually scored <b>0.18 Private</b>. Rather than using rule-gaming exploits, this bench implements the verified clean workflows that actually fix real bugs.</p>
-    <h3>Key Takeaways</h3>
-    <ul>
-      <li><b>Short, disciplined tool loops win:</b> Locate fast, edit early, run one targeted test, submit cleanly.</li>
-      <li><b>Hard budgets prevent 12h cliffs:</b> Tight per-command timeouts (90–120s) and bounded tool calls avoid runaway trajectories.</li>
-      <li><b>Real sandbox isolation:</b> Every command runs with network denied and writes restricted to a scratch copy.</li>
-    </ul>`;
+    <p>Clean top-performing submissions clustered tightly at <strong>0.20–0.22</strong> Private (only ~3 tasks above our finalist, and 1 task above Silver <code>#100</code> at <code>0.18</code>). This showcase packages the verified clean strategies alongside our open engineering post-mortem.</p>
+    <p><a href="https://github.com/tradexy/gemma4-dev-agent-bench" target="_blank" rel="noopener">View Source &amp; Lessons Learned on GitHub &rarr;</a></p>`;
 }
 
 function renderSetupInfo() {
   $('#setupBody').innerHTML = `
-    <h3>Running with Real Gemma 4 (Zero API Cost)</h3>
-    <p>Point <b>Local Gemma 4</b> to a local OpenAI-compatible server:</p>
-    <pre># Ollama (macOS / Linux)
-ollama pull gemma4:e4b
-# Base URL: http://127.0.0.1:11434/v1
-# Model:    gemma4:e4b
-
-# vLLM (GPU server, competition checkpoint)
-# Base URL: http://127.0.0.1:8000/v1
-# Model:    gemma-4-31b-it-qat-w4a16-ct</pre>
-    <h3>Cloud API Providers</h3>
+    <h3>Using Real Gemma 4</h3>
+    <p><strong>Option A — Cloud (Google AI Studio):</strong> Click <strong>API Keys</strong> above and paste your own Gemini / Gemma key to run live right here in the browser.</p>
+    <p><strong>Option B — Local Full Sandbox (Free, Private):</strong> Clone the GitHub repo and run <code>python3 app/server.py</code> to connect directly to local <strong>Ollama</strong> (<code>gemma4:e4b</code>) or <strong>vLLM</strong> (<code>gemma-4-31b-it-qat-w4a16-ct</code>) with real macOS <code>sandbox-exec</code> &amp; <code>pytest</code>.</p>
+    <pre>git clone https://github.com/tradexy/gemma4-dev-agent-bench
+cd gemma4-dev-agent-bench
+python3 app/server.py</pre>
+    <h3>Provider Status</h3>
     ${Object.entries(state.providers).map(([id, v]) => `
-      <p><b>${esc(v.label)}</b> — ${!v.requires_key ? '<span class="ok">ready (no key)</span>' : (state.has_key[id] ? '<span class="ok">key saved locally</span>' : '<span class="warn">add your key in API Keys</span>')}<br>
+      <p><strong>${esc(v.label)}</strong> — ${!v.requires_key ? '<span class="ok">ready (no key)</span>' : (state.has_key[id] ? '<span class="ok">key ready</span>' : '<span class="warn">add your own key</span>')}<br>
       <span class="sub">${esc(v.note)}</span></p>`).join('')}
-    <h3>Security &amp; Privacy</h3>
+    <h3>Privacy &amp; Safety</h3>
     <ul>
-      <li><b>Zero keys in code:</b> Your keys live only in <code>~/.gemma4-agent/providers.json</code> (chmod <code>0600</code>).</li>
-      <li><b>Subprocess isolation:</b> Keys are stripped from command environments; <code>sandbox-exec</code> blocks network access and confines writes to the scratch copy.</li>
-      <li><b>Localhost-only:</b> Binds <code>127.0.0.1</code> with a per-launch random token.</li>
+      <li><strong>No embedded keys:</strong> You only ever use your own API key.</li>
+      <li><strong>Browser-session only (Cloud):</strong> Keys stay in <code>sessionStorage</code> and vanish when you close the tab.</li>
+      <li><strong>Sandboxed execution (Local):</strong> Network denied, writes confined to a throw-away copy of your repo.</li>
     </ul>`;
+}
+
+function makeUnifiedDiff(filename, before, after) {
+  const a = before.split('\n'), b = after.split('\n');
+  let out = [`--- a/${filename}`, `+++ b/${filename}`, `@@ -1,${a.length} +1,${b.length} @@`];
+  const max = Math.max(a.length, b.length);
+  for (let i = 0; i < max; i++) {
+    if (a[i] === b[i]) { if (a[i] !== undefined) out.push(' ' + a[i]); }
+    else {
+      if (a[i] !== undefined) out.push('-' + a[i]);
+      if (b[i] !== undefined) out.push('+' + b[i]);
+    }
+  }
+  return out.join('\n');
 }
 
 function renderDiff(stat, diff) {
@@ -452,61 +811,27 @@ function renderDiff(stat, diff) {
   $('#diffBody').innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <h3 style="margin:0">Unified Git Diff</h3>
-      <button type="button" class="ghost" id="copyPatchBtn" style="padding:4px 9px;font-size:11.5px">Copy Patch</button>
+      <button type="button" class="btn ghost" id="copyPatchBtn" style="padding:5px 10px;font-size:11.5px">Copy Patch</button>
     </div>
-    <pre>${esc(stat || '')}</pre>
+    ${stat ? `<pre>${esc(stat)}</pre>` : ''}
     <pre>${lines || '(empty diff)'}</pre>`;
-  $('#copyPatchBtn').onclick = () => navigator.clipboard?.writeText(lastPatch);
+  $('#copyPatchBtn').onclick = () => {
+    navigator.clipboard?.writeText(lastPatch);
+    $('#copyPatchBtn').textContent = 'Copied!';
+    setTimeout(() => { if ($('#copyPatchBtn')) $('#copyPatchBtn').textContent = 'Copy Patch'; }, 1400);
+  };
 }
 
-async function launchRun(body) {
-  const r = await api('/api/run', body);
-  if (r.error) { alert(r.error); return; }
-  current = r.id; t0 = Date.now();
-  $('#log').innerHTML = '';
-  $('#mCalls').textContent = '0';
-  $('#mProv').textContent = body.provider;
-  $('#mEngine').textContent = r.engine_name || body.engine;
-  $('#stopBtn').disabled = false;
-  $('#statusPill').textContent = 'running';
-  $('#statusPill').className = 'pill run';
-  clearInterval(timer);
-  timer = setInterval(() => { $('#mTime').textContent = Math.round((Date.now() - t0) / 1000) + 's'; }, 400);
-  readStream(r.id);
-}
-
-async function readStream(id) {
-  if (es) es.abort?.();
-  const ctrl = new AbortController(); es = ctrl;
-  const res = await fetch(`/api/session/${id}/events?since=0`, {headers: {'X-Token': TOKEN}, signal: ctrl.signal});
-  const reader = res.body.getReader(); const dec = new TextDecoder();
-  let buf = '';
-  while (true) {
-    const {value, done} = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, {stream: true});
-    const parts = buf.split('\n\n'); buf = parts.pop();
-    for (const p of parts) {
-      const line = p.split('\n').find(l => l.startsWith('data: '));
-      if (!line) continue;
-      const ev = JSON.parse(line.slice(6));
-      if (ev.kind === 'end') { finish(); return; }
-      renderEvent(ev);
-    }
-  }
-  finish();
-}
-
-function finish() {
-  clearInterval(timer);
-  $('#stopBtn').disabled = true;
+function setStatus(s) {
+  const p = $('#statusPill');
+  p.textContent = s;
+  p.className = 'pill ' + (s === 'done' ? 'on' : s === 'error' ? 'err' : s === 'running' ? 'run' : '');
 }
 
 function renderEvent(ev) {
   const log = $('#log');
   if (ev.kind === 'state') {
-    $('#statusPill').textContent = ev.status;
-    $('#statusPill').className = 'pill ' + (ev.status === 'done' ? 'on' : ev.status === 'error' ? 'err' : 'run');
+    setStatus(ev.status);
     if (ev.error) log.append(el(`<div class="err">${esc(ev.error)}</div>`));
   }
   if (ev.kind === 'assistant') log.append(el(`<div class="msg assistant">${esc(ev.text)}</div>`));
@@ -536,12 +861,164 @@ function renderEvent(ev) {
   log.scrollTop = log.scrollHeight;
 }
 
-// Actions
+// Local runner (Python server SSE)
+async function launchLocal(body) {
+  const r = await api('/api/run', body);
+  if (r.error) { alert(r.error); return; }
+  current = r.id; t0 = Date.now();
+  $('#log').innerHTML = ''; $('#mCalls').textContent = '0';
+  $('#mProv').textContent = body.provider;
+  $('#mEngine').textContent = r.engine_name || body.engine;
+  $('#stopBtn').disabled = false; setStatus('running');
+  clearInterval(timer);
+  timer = setInterval(() => { $('#mTime').textContent = Math.round((Date.now() - t0) / 1000) + 's'; }, 400);
+
+  if (es) es.abort?.();
+  const ctrl = new AbortController(); es = ctrl;
+  const res = await fetch(`/api/session/${r.id}/events?since=0`, {headers: {'X-Token': TOKEN}, signal: ctrl.signal});
+  const reader = res.body.getReader(); const dec = new TextDecoder();
+  let buf = '';
+  while (true) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, {stream: true});
+    const parts = buf.split('\n\n'); buf = parts.pop();
+    for (const p of parts) {
+      const line = p.split('\n').find(l => l.startsWith('data: '));
+      if (!line) continue;
+      const ev = JSON.parse(line.slice(6));
+      if (ev.kind === 'end') { clearInterval(timer); $('#stopBtn').disabled = true; return; }
+      renderEvent(ev);
+    }
+  }
+  clearInterval(timer); $('#stopBtn').disabled = true;
+}
+
+// Cloud runner (Offline Demo OR Live BYOK via stateless /api/proxy)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function launchCloud(cfg) {
+  stopCloud = false; t0 = Date.now();
+  $('#log').innerHTML = ''; $('#mCalls').textContent = '0';
+  $('#mProv').textContent = cfg.provider;
+  const eng = CLOUD_ENGINES[cfg.engine] || CLOUD_ENGINES.clean_top_v19;
+  $('#mEngine').textContent = eng.name;
+  $('#stopBtn').disabled = false; setStatus('running');
+  clearInterval(timer);
+  timer = setInterval(() => { $('#mTime').textContent = Math.round((Date.now() - t0) / 1000) + 's'; }, 300);
+
+  try {
+    if (cfg.provider === 'mock') {
+      const uc = CLOUD_USE_CASES.find(x => x.id === cfg.use_case_id) || CLOUD_USE_CASES[0];
+      const after = uc.before.replace(uc.old_str, uc.new_str);
+      const diff = makeUnifiedDiff(uc.file, uc.before, after);
+      const steps = [
+        ['assistant', `[${eng.name}] Inspecting workspace and reading ${uc.file} to locate the bug.`],
+        ['tool', {name: 'read_file', args: {filepath: uc.file, start_line: 1, end_line: 30}, n: 1}],
+        ['result', {name: 'read_file', output: uc.before.split('\n').map((l, i) => `${String(i + 1).padStart(4)}| ${l}`).join('\n')}],
+        ['assistant', `Root cause identified in ${uc.file}. Applying minimal surgical fix via edit_file.`],
+        ['tool', {name: 'edit_file', args: {filepath: uc.file, old_string: uc.old_str, new_string: uc.new_str}, n: 2}],
+        ['result', {name: 'edit_file', output: 'ok: replaced 1 occurrence'}],
+        ['assistant', `Running targeted verification: ${uc.test_command}`],
+        ['tool', {name: 'run_command', args: {command: uc.test_command}, n: 3}],
+        ['result', {name: 'run_command', output: `exit=0\n${uc.pytest_out}`}],
+        ['assistant', 'All targeted checks pass. Submitting clean patch via submit_patch.'],
+        ['tool', {name: 'submit_patch', args: {}, n: 3}],
+        ['result', {name: 'submit_patch', output: `patch_size=${diff.length} files_changed=1\n ${uc.file} | updated`}],
+        ['patch', {stat: ` ${uc.file} | 1 file changed`, diff}],
+        ['test', {exit: 0, output: uc.pytest_out}],
+        ['state', {status: 'done'}],
+      ];
+      for (const [kind, data] of steps) {
+        if (stopCloud) { setStatus('stopped'); break; }
+        renderEvent(typeof data === 'string' ? {kind, text: data} : {kind, ...data});
+        await sleep(kind === 'assistant' ? 380 : 280);
+      }
+    } else {
+      const key = getSessionKey(cfg.provider);
+      if (!key) {
+        renderEvent({kind: 'state', status: 'error', error: `No API key saved for ${cfg.provider}. Click "API Keys" in the top bar to add your own key.`});
+        return;
+      }
+      const uc = CLOUD_USE_CASES.find(x => x.id === cfg.use_case_id) || CLOUD_USE_CASES[0];
+      const fname = cfg.customFile || uc.file;
+      const origCode = cfg.customCode || uc.before;
+      const vfs = {[fname]: origCode};
+      const messages = [
+        {role: 'system', content: eng.prompt + `\nAvailable file in virtual workspace: ${fname}. Use read_file, edit_file, and submit_patch.`},
+        {role: 'user', content: cfg.issue},
+      ];
+      const tools = [
+        {type:'function', function:{name:'read_file', description:'Read a file from workspace.', parameters:{type:'object', properties:{filepath:{type:'string'}}, required:['filepath']}}},
+        {type:'function', function:{name:'edit_file', description:'Replace exact old_string with new_string.', parameters:{type:'object', properties:{filepath:{type:'string'}, old_string:{type:'string'}, new_string:{type:'string'}}, required:['filepath','old_string','new_string']}}},
+        {type:'function', function:{name:'write_file', description:'Overwrite a file.', parameters:{type:'object', properties:{filepath:{type:'string'}, content:{type:'string'}}, required:['filepath','content']}}},
+        {type:'function', function:{name:'submit_patch', description:'Finalize and submit git diff.', parameters:{type:'object', properties:{}}}},
+      ];
+      let calls = 0, submitted = false;
+      const maxCalls = Math.min(cfg.max_calls || 12, 16);
+      while (!stopCloud && calls < maxCalls && !submitted) {
+        const res = await fetch('/api/proxy', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${key}`},
+          body: JSON.stringify({
+            provider: cfg.provider,
+            model: cfg.model || CLOUD_PROVIDERS[cfg.provider].model,
+            temperature: eng.temperature,
+            messages, tools, tool_choice: 'auto',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error?.message || data.error || `HTTP ${res.status}`);
+        const msg = data.choices[0].message;
+        if (msg.content) renderEvent({kind: 'assistant', text: msg.content});
+        messages.push(msg);
+        const tcs = msg.tool_calls || [];
+        if (!tcs.length) break;
+        for (const tc of tcs) {
+          const name = tc.function.name;
+          const args = JSON.parse(tc.function.arguments || '{}');
+          if (name !== 'submit_patch') calls++;
+          renderEvent({kind: 'tool', name, args, n: calls});
+          let out = '';
+          if (name === 'read_file') {
+            out = vfs[args.filepath] !== undefined ? vfs[args.filepath] : `error: file not found (${args.filepath}); available: ${Object.keys(vfs).join(', ')}`;
+          } else if (name === 'edit_file') {
+            const cur = vfs[args.filepath];
+            if (cur === undefined) out = `error: file not found ${args.filepath}`;
+            else if (!cur.includes(args.old_string)) out = 'error: old_string not found — re-read file and retry';
+            else { vfs[args.filepath] = cur.replace(args.old_string, args.new_string); out = 'ok: replaced 1 occurrence'; }
+          } else if (name === 'write_file') {
+            vfs[args.filepath] = args.content || '';
+            out = `ok: wrote ${vfs[args.filepath].length} bytes`;
+          } else if (name === 'submit_patch') {
+            submitted = true;
+            const diff = makeUnifiedDiff(fname, origCode, vfs[fname] || origCode);
+            out = `patch_size=${diff.length}`;
+            renderEvent({kind: 'patch', stat: ` ${fname} | updated`, diff});
+          }
+          renderEvent({kind: 'result', name, output: out});
+          messages.push({role: 'tool', tool_call_id: tc.id || '', content: out});
+        }
+      }
+      if (!submitted) {
+        const diff = makeUnifiedDiff(fname, origCode, vfs[fname] || origCode);
+        renderEvent({kind: 'patch', stat: ` ${fname} | auto-captured diff`, diff});
+      }
+      renderEvent({kind: 'state', status: stopCloud ? 'stopped' : 'done'});
+    }
+  } catch (e) {
+    renderEvent({kind: 'state', status: 'error', error: String(e.message || e)});
+  } finally {
+    clearInterval(timer); $('#stopBtn').disabled = true;
+  }
+}
+
+// Button wiring
 $('#quickProv').onchange = updateProviderNote;
+$('#aboutBtn').onclick = () => selectTab($('#t-about'));
 $('#runBtn').onclick = () => {
   const uc = state.use_cases.find(x => x.id === state.selectedUseCase);
   const eng = state.engines[state.selectedEngine] || {};
-  launchRun({
+  const payload = {
     provider: $('#quickProv').value,
     engine: state.selectedEngine,
     use_case_id: uc ? uc.id : '',
@@ -551,41 +1028,58 @@ $('#runBtn').onclick = () => {
     max_minutes: eng.max_minutes || 8,
     command_timeout: eng.command_timeout || 120,
     issue: $('#issue').value,
-  });
+  };
+  IS_LOCAL ? launchLocal(payload) : launchCloud(payload);
 };
-$('#quickDemoBtn').onclick = () => { $('#quickProv').value = 'mock'; applyUseCase('bugfix_calc'); $('#runBtn').click(); };
-$('#stopBtn').onclick = () => current && api(`/api/session/${current}/stop`, {});
+$('#quickDemoBtn').onclick = () => { $('#quickProv').value = 'mock'; updateProviderNote(); applyUseCase('bugfix_calc'); $('#runBtn').click(); };
+$('#stopBtn').onclick = () => {
+  if (IS_LOCAL && current) api(`/api/session/${current}/stop`, {});
+  else stopCloud = true;
+};
 
 $('#customBtn').onclick = () => $('#setupDlg').showModal();
 $('#sCancel').onclick = () => $('#setupDlg').close();
 $('#sStart').onclick = () => {
   $('#setupDlg').close();
-  launchRun({
+  const payload = {
     provider: $('#sProv').value,
     engine: $('#sEngine').value,
     model: $('#sModel').value || undefined,
-    base_url: $('#sBase').value || undefined,
     repo_path: $('#sRepo').value,
     test_command: $('#sTest').value,
-    max_calls: +$('#sCalls').value,
-    max_minutes: +$('#sMins').value,
-    issue: $('#issue').value,
-  });
+    customFile: $('#cFile').value || 'app.py',
+    customCode: $('#cCode').value || '',
+    max_calls: +$('#sCalls').value || 20,
+    issue: $('#issue').value || 'Fix the bug in the provided code.',
+  };
+  IS_LOCAL ? launchLocal(payload) : launchCloud(payload);
 };
 
 $('#keyBtn').onclick = $('#openKeysEmptyBtn').onclick = () => $('#keyDlg').showModal();
 $('#kClose').onclick = () => $('#keyDlg').close();
 $('#kSave').onclick = async () => {
-  const r = await api('/api/key', {provider: $('#kProv').value, key: $('#kKey').value});
-  state.has_key = r.has_key || state.has_key;
+  const prov = $('#kProv').value, key = $('#kKey').value.trim();
+  if (IS_LOCAL) {
+    const r = await api('/api/key', {provider: prov, key});
+    state.has_key = r.has_key || state.has_key;
+  } else {
+    setSessionKey(prov, key);
+    state.has_key[prov] = Boolean(key);
+  }
   $('#kKey').value = '';
   $('#keyDlg').close();
   fillProviders();
   renderSetupInfo();
 };
 $('#kClear').onclick = async () => {
-  const r = await api('/api/key', {provider: $('#kProv').value, clear: true});
-  state.has_key = r.has_key || state.has_key;
+  const prov = $('#kProv').value;
+  if (IS_LOCAL) {
+    const r = await api('/api/key', {provider: prov, clear: true});
+    state.has_key = r.has_key || state.has_key;
+  } else {
+    setSessionKey(prov, '');
+    state.has_key[prov] = false;
+  }
   $('#kKey').value = '';
   fillProviders();
   renderSetupInfo();

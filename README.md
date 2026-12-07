@@ -1,6 +1,8 @@
 # Gemma 4 Developer Agent — Competition Showcase & Local Bench
 
-An interactive, sandboxed local workbench showcasing clean top-performing autonomous SWE-agent engines from Kaggle & Google DeepMind's **[The Gemma 4 Developer Agent Competition](https://www.kaggle.com/competitions/gemma-4-developer-agent)**, alongside our team's participation archive and engineering post-mortem.
+**Live Web Demo:** https://gemma4.lumislist.com
+
+An interactive, sandboxed workbench showcasing clean top-performing autonomous SWE-agent engines from Kaggle & Google DeepMind's **[The Gemma 4 Developer Agent Competition](https://www.kaggle.com/competitions/gemma-4-developer-agent)**, alongside our team's participation archive and engineering post-mortem.
 
 ---
 
