@@ -1,0 +1,34 @@
+# Secrets (NEVER commit)
+*.env
+.env*
+gem4-local.env
+kaggle.json
+providers.json
+
+# Large data, weights, caches & build artifacts
+data/
+dist/
+demo/
+research/
+training/
+train/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.zip
+*.tgz
+*.tar.gz
+
+# Python & tooling
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# OS
+.DS_Store

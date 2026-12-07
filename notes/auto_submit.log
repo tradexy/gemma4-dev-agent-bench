@@ -1,0 +1,5 @@
+2026-11-09 18:30:27Z auto-submit armed (dry_run=True)
+2026-11-09 18:30:27Z dry-run parsed row: ['58156947', 'submission.zip', '2026-11-09 08:05:17.840000', 'v1 anchor: 31B public-0.24 config', 'SubmissionStatus.PENDING']
+2026-11-09 18:30:34Z auto-submit armed (dry_run=False)
+2026-11-09 18:30:35Z anchor status=SubmissionStatus.PENDING score=-
+2026-11-09T19:48:23Z auth restored via legacy ~/.kaggle/kaggle.json after OAuth access token expired; auto-submit resumed
